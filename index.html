@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Agent Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="w-full max-w-lg bg-slate-800 border border-slate-700 rounded-xl shadow-2xl flex flex-col h-[550px]">
+        <div class="p-4 bg-slate-700/50 border-b border-slate-600 rounded-t-xl flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
+                <h2 class="font-semibold text-sm tracking-wide uppercase text-slate-300">Corporate Support Agent</h2>
+            </div>
+            <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded">Qwen2.5 Powered</span>
+        </div>
+
+        <div id="chat-box" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm">
+            <div class="bg-slate-700/30 border border-slate-600/40 p-3 rounded-lg max-w-[85%] text-slate-300">
+                Hello! Welcome to our automated assistant. How can I help you today regarding our business hours, account upgrades, or billing plans?
+            </div>
+        </div>
+
+        <div class="p-3 border-t border-slate-700 bg-slate-800/80 rounded-b-xl">
+            <div class="flex space-x-2">
+                <input type="text" id="user-input" placeholder="Ask a business FAQ question..." 
+                       class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+                <button onclick="sendMessage()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-4 py-2 rounded-lg text-sm transition">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate a random customer session token tag
+        const currentSession = "customer_" + Math.random().toString(36).substring(7);
+
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const chatBox = document.getElementById('chat-box');
+            const userText = inputField.value.trim();
+            if (!userText) return;
+
+            // Render User Bubble
+            chatBox.innerHTML += `<div class="bg-indigo-600/20 border border-indigo-500/30 p-3 rounded-lg max-w-[85%] ml-auto text-indigo-200">${userText}</div>`;
+            inputField.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8002/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: currentSession, message: userText })
+                });
+                const data = await response.json();
+                
+                // Render System Bot Bubble
+                chatBox.innerHTML += `<div class="bg-slate-700/30 border border-slate-600/40 p-3 rounded-lg max-w-[85%] text-slate-300">${data.response}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (err) {
+                chatBox.innerHTML += `<div class="bg-rose-900/20 border border-rose-500/30 p-3 rounded-lg max-w-[85%] text-rose-300">System Link Error: Couldn't connect to chatbot gateway service.</div>`;
+            }
+        }
+
+        // Allow 'Enter' key to submit messages smoothly
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
